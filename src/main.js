@@ -173,7 +173,7 @@ function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   // Minimal SW; do not block app on failure.
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   });
 }
 

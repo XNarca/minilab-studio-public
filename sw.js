@@ -2,19 +2,25 @@
  * No aggressive runtime caching of user samples/audio files.
  * Status: IMPLEMENTED - NOT VERIFIED.
  */
-const CACHE = 'mls-web-v1-shell';
+const CACHE = 'mls-web-v2-shell';
+const SCOPE_URL = new URL(self.registration.scope);
+const BASE_PATH = SCOPE_URL.pathname.replace(/\/$/, '');
+const toScopedPath = (p) => `${BASE_PATH}/${p}`.replace(/\/+/g, '/');
 const SHELL = [
-  './',
-  './index.html',
-  './src/style.css',
-  './src/main.js',
-  './src/audio/audio-engine.js',
-  './src/midi/midi-access.js',
-  './src/storage/sample-import.js',
-  './src/utils/logger.js',
-  './manifest.webmanifest',
-  './assets/icons/icon.svg'
+  toScopedPath(''),
+  toScopedPath('index.html'),
+  toScopedPath('src/style.css'),
+  toScopedPath('src/main.js'),
+  toScopedPath('src/audio/audio-engine.js'),
+  toScopedPath('src/midi/midi-access.js'),
+  toScopedPath('src/storage/sample-import.js'),
+  toScopedPath('src/utils/logger.js'),
+  toScopedPath('manifest.webmanifest'),
+  toScopedPath('assets/icons/icon.svg'),
+  toScopedPath('assets/icons/icon-192.png'),
+  toScopedPath('assets/icons/icon-512.png')
 ];
+const SHELL_SET = new Set(SHELL);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -32,12 +38,15 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
   // Network-first for navigation, cache fallback for shell; avoid caching arbitrary content.
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(() => caches.match('./index.html')));
+    event.respondWith(fetch(req).catch(() => caches.match(toScopedPath('index.html'))));
     return;
   }
-  if (SHELL.some((p) => url.pathname.endsWith(p.replace('./', '/')) || (p === './' && url.pathname.endsWith('/')))) {
+
+  const path = url.pathname;
+  if (SHELL_SET.has(path)) {
     event.respondWith(caches.match(req).then((c) => c || fetch(req)));
   }
 });
