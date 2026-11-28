@@ -1,0 +1,24 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+
+# Dependencies / build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Local tooling
+.vscode/
+.idea/
